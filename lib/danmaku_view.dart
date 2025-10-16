@@ -71,6 +71,9 @@ class _DanmakuViewState extends State<DanmakuView> {
 
   /// 屏幕中的全部底部弹幕ID
   final List<String> _bottomIDs = [];
+
+  /// 弹幕ID计数器,确保每个弹幕ID唯一
+  int _danmakuIdCounter = 0;
   @override
   void initState() {
     _option = widget.option;
@@ -109,13 +112,16 @@ class _DanmakuViewState extends State<DanmakuView> {
 
   void addItems(List<DanmakuItem> items) {
     for (var item in items) {
+      // 生成唯一ID
+      final id =
+          'danmaku_${_danmakuIdCounter++}_${DateTime.now().microsecondsSinceEpoch}';
       switch (item.type) {
         case DanmakuItemType.scroll:
-          addScrollDanmu(UniqueKey(), item);
+          addScrollDanmu(id, item);
           break;
         case DanmakuItemType.top:
         case DanmakuItemType.bottom:
-          addPositionDanmu(UniqueKey(), item);
+          addPositionDanmu(id, item);
           break;
 
         default:
@@ -126,7 +132,7 @@ class _DanmakuViewState extends State<DanmakuView> {
   }
 
   /// 添加滚动弹幕
-  void addScrollDanmu(UniqueKey key, DanmakuItem e) {
+  void addScrollDanmu(String id, DanmakuItem e) {
     if (_option.hideScroll) {
       return;
     }
@@ -166,7 +172,11 @@ class _DanmakuViewState extends State<DanmakuView> {
     if (y == -1) {
       return;
     }
-    var id = key.toString();
+
+    // if (kDebugMode || kReleaseMode) {
+    //   print('添加滚动弹幕:$id, 行:$y');
+    // }
+
     _scrollIDs.add(id);
 
     _scrollWidgets.addAll({
@@ -185,13 +195,13 @@ class _DanmakuViewState extends State<DanmakuView> {
         onCreated: (e) {
           _controllers.addAll({id: e});
         },
-        key: key,
+        key: ValueKey(id),
         isSend: e.isSend,
       )
     });
   }
 
-  void addPositionDanmu(UniqueKey key, DanmakuItem item) {
+  void addPositionDanmu(String id, DanmakuItem item) {
     if (item.type == DanmakuItemType.top && _option.hideTop) {
       return;
     }
@@ -199,8 +209,6 @@ class _DanmakuViewState extends State<DanmakuView> {
       return;
     }
 
-    // 生成一个唯一ID
-    var id = key.toString();
     double top = 0.0;
     if (item.type == DanmakuItemType.top) {
       top = computeTopAvailableRow(item);
@@ -217,7 +225,7 @@ class _DanmakuViewState extends State<DanmakuView> {
       }
       _positionWidgets.addAll({
         id: PositionItemView(
-          key: key,
+          key: ValueKey(id),
           text: item.text,
           color: item.color,
           strokeWidth: _option.strokeWidth,
@@ -247,6 +255,7 @@ class _DanmakuViewState extends State<DanmakuView> {
 
       //前弹幕必须已经完全从右侧移动完毕
       if (_runTime > lastItem.outTime) {
+        // print('前弹幕已经完全移出');
         //后弹幕速度小于等于前弹幕速度
 
         if (newItem.speed <= lastItem.speed) {
@@ -359,6 +368,7 @@ class _DanmakuViewState extends State<DanmakuView> {
 
   /// 清空滚动弹幕
   void clearScroll({bool needSetState = true}) {
+    // print('clear scroll');
     for (var i = 0; i < _scrollIDs.length; i++) {
       var key = _scrollIDs[i];
       _scrollWidgets.remove(key);
@@ -407,6 +417,9 @@ class _DanmakuViewState extends State<DanmakuView> {
 
   /// 弹幕动画运行完成
   void onItemComplete(String id) {
+    // if (kDebugMode || kReleaseMode) {
+    //   print('弹幕动画完成:$id');
+    // }
     _scrollWidgets.remove(id);
     _positionWidgets.remove(id);
     _controllers.remove(id);
@@ -459,9 +472,13 @@ class _DanmakuViewState extends State<DanmakuView> {
       _topOutTimes = List.generate(maxRow ~/ 2, (_) => 0);
       _bottomOutTimes = List.generate(maxRow ~/ 2, (_) => 0);
       _maxRowNum = maxRow;
-      if (kDebugMode) {
-        print("弹幕最大行数:$_maxRowNum");
-      }
+      // if (kDebugMode) {
+      //   print("弹幕最大行数:$_maxRowNum");
+      // }
+      // //release模式下也打印日志
+      // if (kReleaseMode) {
+      //   print("release-弹幕最大行数:$_maxRowNum");
+      // }
     }
   }
 

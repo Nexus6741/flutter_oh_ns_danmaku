@@ -31,7 +31,7 @@ class ScrollItemView extends StatefulWidget {
     this.onComplete,
     this.onCreated,
     this.isSend = false,
-    required UniqueKey key,
+    required Key key,
   }) : super(key: key);
 
   @override
@@ -94,12 +94,12 @@ class _ScrollItemViewState extends State<ScrollItemView>
             : Text(
                 widget.text,
                 style: TextStyle(
-                  color: widget.color,
-                  fontSize: widget.fontSize,
-                  letterSpacing: 2,
-                  overflow: TextOverflow.visible,
-                  backgroundColor: widget.isSend ? getBorderColor(widget.color) : null
-                ),
+                    color: widget.color,
+                    fontSize: widget.fontSize,
+                    letterSpacing: 2,
+                    overflow: TextOverflow.visible,
+                    backgroundColor:
+                        widget.isSend ? getBorderColor(widget.color) : null),
               ),
       ),
     );
