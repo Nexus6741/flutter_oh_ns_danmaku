@@ -17,7 +17,9 @@ class ScrollItemView extends StatefulWidget {
   final Function(String)? onComplete;
   final Function(AnimationController)? onCreated;
   final bool isSend;
+  final String id;
   const ScrollItemView({
+    required this.id,
     required this.text,
     this.fontSize = 16,
     this.duration = 10,
@@ -65,7 +67,7 @@ class _ScrollItemViewState extends State<ScrollItemView>
 
   void statusUpdate(AnimationStatus status) {
     if (status == AnimationStatus.completed) {
-      widget.onComplete?.call(widget.key.toString());
+      widget.onComplete?.call(widget.id);
     }
   }
 

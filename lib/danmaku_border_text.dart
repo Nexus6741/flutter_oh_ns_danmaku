@@ -54,5 +54,4 @@ class DanmakuBorderText extends StatelessWidget {
   }
 
   //double get strokeWidth => (fontSize / 20).ceil() * 2;
-
 }

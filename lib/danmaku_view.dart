@@ -72,8 +72,9 @@ class _DanmakuViewState extends State<DanmakuView> {
   /// 屏幕中的全部底部弹幕ID
   final List<String> _bottomIDs = [];
 
-  /// 弹幕ID计数器,确保每个弹幕ID唯一
+  /// 弹幕ID计数器
   int _danmakuIdCounter = 0;
+
   @override
   void initState() {
     _option = widget.option;
@@ -143,10 +144,10 @@ class _DanmakuViewState extends State<DanmakuView> {
     //x坐标为1时是弹幕自身宽度的1倍
     //将弹幕起始位置设置在屏幕的最右侧，x=容器宽度/弹幕宽度
     var begin = _viewWidth / danmuSize.width;
-    double end = -1;
+    double end = -1.5;
     if (begin < 1) {
       begin = 1;
-      end = -(danmuSize.width / _viewWidth);
+      end = -(danmuSize.width / _viewWidth) - 0.5;
     }
     //路程
     var distance = _viewWidth + danmuSize.width;
@@ -172,15 +173,11 @@ class _DanmakuViewState extends State<DanmakuView> {
     if (y == -1) {
       return;
     }
-
-    // if (kDebugMode || kReleaseMode) {
-    //   print('添加滚动弹幕:$id, 行:$y');
-    // }
-
     _scrollIDs.add(id);
 
     _scrollWidgets.addAll({
       id: ScrollItemView(
+        id: id,
         text: e.text,
         duration: _option.duration,
         strokeWidth: _option.strokeWidth,
@@ -208,7 +205,6 @@ class _DanmakuViewState extends State<DanmakuView> {
     if (item.type == DanmakuItemType.bottom && _option.hideBottom) {
       return;
     }
-
     double top = 0.0;
     if (item.type == DanmakuItemType.top) {
       top = computeTopAvailableRow(item);
@@ -255,7 +251,6 @@ class _DanmakuViewState extends State<DanmakuView> {
 
       //前弹幕必须已经完全从右侧移动完毕
       if (_runTime > lastItem.outTime) {
-        // print('前弹幕已经完全移出');
         //后弹幕速度小于等于前弹幕速度
 
         if (newItem.speed <= lastItem.speed) {
@@ -368,7 +363,6 @@ class _DanmakuViewState extends State<DanmakuView> {
 
   /// 清空滚动弹幕
   void clearScroll({bool needSetState = true}) {
-    // print('clear scroll');
     for (var i = 0; i < _scrollIDs.length; i++) {
       var key = _scrollIDs[i];
       _scrollWidgets.remove(key);
@@ -417,9 +411,6 @@ class _DanmakuViewState extends State<DanmakuView> {
 
   /// 弹幕动画运行完成
   void onItemComplete(String id) {
-    // if (kDebugMode || kReleaseMode) {
-    //   print('弹幕动画完成:$id');
-    // }
     _scrollWidgets.remove(id);
     _positionWidgets.remove(id);
     _controllers.remove(id);
@@ -472,13 +463,9 @@ class _DanmakuViewState extends State<DanmakuView> {
       _topOutTimes = List.generate(maxRow ~/ 2, (_) => 0);
       _bottomOutTimes = List.generate(maxRow ~/ 2, (_) => 0);
       _maxRowNum = maxRow;
-      // if (kDebugMode) {
-      //   print("弹幕最大行数:$_maxRowNum");
-      // }
-      // //release模式下也打印日志
-      // if (kReleaseMode) {
-      //   print("release-弹幕最大行数:$_maxRowNum");
-      // }
+      if (kDebugMode) {
+        print("弹幕最大行数:$_maxRowNum");
+      }
     }
   }
 

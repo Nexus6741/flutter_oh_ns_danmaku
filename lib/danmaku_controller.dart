@@ -1,10 +1,10 @@
-import 'package:ns_danmaku/models/danmaku_option.dart';
+import 'models/danmaku_option.dart';
 
 import 'models/danmaku_item.dart';
 
 class DanmakuController {
   final Function(List<DanmakuItem>) onAddItems;
-  final Function(DanmakuOption) onUpdateOption;
+  final void Function(DanmakuOption) onUpdateOption;
   final Function onPause;
   final Function onResume;
   final Function onClear;
